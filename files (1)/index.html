@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MoneyMind — Know your brain, grow your wealth</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f0f5;
+    --muted: #8888aa;
+    --accent: #7c6af7;
+    --accent2: #f7c06a;
+    --accent3: #6af7b8;
+    --danger: #f76a6a;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid noise texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,106,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,106,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 5rem 0 3rem;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 100px;
+    padding: 4px 14px;
+    margin-bottom: 1.5rem;
+    background: rgba(124,106,247,0.08);
+  }
+
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.8rem, 8vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+
+  /* ── QUIZ ── */
+  #quiz-section { display: block; }
+  #results-section { display: none; }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+
+  .q-text {
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 0.4rem;
+  }
+
+  .q-neuro {
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.18s ease;
+    line-height: 1.5;
+  }
+
+  .opt:hover {
+    border-color: rgba(124,106,247,0.5);
+    background: rgba(124,106,247,0.08);
+  }
+
+  .opt.selected {
+    border-color: var(--accent);
+    background: rgba(124,106,247,0.15);
+    color: #fff;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .btn {
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.65rem 1.5rem;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: #9180f9; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* ── RESULTS ── */
+  .profile-hero {
+    text-align: center;
+    padding: 1rem 0 1.5rem;
+  }
+
+  .profile-icon {
+    font-size: 3.5rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .profile-name {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+  }
+
+  .profile-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+  }
+
+  .roast-box {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 12px 12px 0;
+    padding: 1.2rem 1.4rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 80px;
+  }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .loading-dots span {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ── VISUALIZER ── */
+  .viz-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .control-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .control-group .val {
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 4px;
+    cursor: pointer;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 260px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+  }
+
+  .stat-card .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .stat-card .num {
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .stat-card .num.good { color: var(--accent3); }
+  .stat-card .num.bad { color: var(--danger); }
+
+  .neuro-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.2);
+    color: var(--accent);
+    margin: 4px 4px 4px 0;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .restart-row {
+    text-align: center;
+    padding: 1rem 0 3rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem 0;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge">Neurofinance · AI-Powered</div>
+    <h1>Know your brain,<br><span>grow your wealth.</span></h1>
+    <p class="hero-sub">Your spending habits aren't random — they're hardwired. Discover the psychological bias hijacking your money, then see what changing it is actually worth.</p>
+  </div>
+
+  <!-- QUIZ SECTION -->
+  <div id="quiz-section">
+    <div class="card">
+      <div class="card-label">Step 1 of 3 — Spending personality quiz</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress" style="width:12.5%"></div>
+      </div>
+      <div id="q-body"></div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="btn-back" onclick="prevQ()">Back</button>
+        <span class="q-counter" id="q-counter">1 / 8</span>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled>Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SECTION -->
+  <div id="results-section">
+
+    <!-- Profile -->
+    <div class="card">
+      <div class="card-label">Your neurofinance profile</div>
+      <div class="profile-hero">
+        <span class="profile-icon" id="res-icon"></span>
+        <div class="profile-name" id="res-name"></div>
+        <span class="profile-tag" id="res-tag"></span>
+        <div style="margin-top:0.8rem;">
+          <span class="neuro-pill" id="bias-pill-1"></span>
+          <span class="neuro-pill" id="bias-pill-2"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Roast -->
+    <div class="card">
+      <div class="card-label">Step 2 of 3 — Your money roast</div>
+      <div class="section-title" id="roast-title">Analyzing your financial brain...</div>
+      <div class="roast-box" id="roast-text">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- Visualizer -->
+    <div class="card">
+      <div class="card-label">Step 3 of 3 — Future me visualizer</div>
+      <div class="section-title">What's your bias actually costing you?</div>
+      <div class="viz-controls">
+        <div class="control-group">
+          <label>Monthly savings — <span class="val" id="lbl-save">$200</span></label>
+          <input type="range" min="50" max="2000" step="50" value="200" id="sl-save" oninput="updateChart()" />
+        </div>
+        <div class="control-group">
+          <label>Years — <span class="val" id="lbl-years">30</span></label>
+          <input type="range" min="5" max="40" step="1" value="30" id="sl-years" oninput="updateChart()" />
+        </div>
+        <div class="control-group">
+          <label>Market return — <span class="val" id="lbl-rate">7%</span></label>
+          <input type="range" min="3" max="12" step="0.5" value="7" id="sl-rate" oninput="updateChart()" />
+        </div>
+        <div class="control-group">
+          <label>Bias drag — <span class="val" id="lbl-drag">40%</span></label>
+          <input type="range" min="10" max="80" step="5" value="40" id="sl-drag" oninput="updateChart()" />
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="myChart"></canvas>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="lbl">If you fix the bias</div>
+          <div class="num good" id="stat-good">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">If you don't</div>
+          <div class="num bad" id="stat-bad">—</div>
+        </div>
+      </div>
+
+      <p style="font-size:12px; color:var(--muted); margin-top:1rem; text-align:center;">
+        "Bias drag" = how much your psychological pattern reduces effective savings rate. Based on neurofinance research on hyperbolic discounting & loss aversion.
+      </p>
+    </div>
+
+    <div class="restart-row">
+      <button class="btn btn-ghost" onclick="restart()">Retake quiz</button>
+    </div>
+
+  </div>
+
+  <footer>MoneyMind · Built with neurofinance research · Not financial advice</footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const QUESTIONS = [
+  {
+    text: "You unexpectedly receive $800. What do you do?",
+    neuro: "Tests present bias vs. future orientation",
+    opts: [
+      { text: "Treat myself — I earned a break from being frugal", bias: "present" },
+      { text: "Split it: half fun, half savings", bias: "balanced" },
+      { text: "Invest all of it immediately before I change my mind", bias: "loss" },
+      { text: "Research the best place to put it for 2 weeks, then decide", bias: "overconfident" }
+    ]
+  },
+  {
+    text: "Your portfolio drops 25% overnight. How do you sleep?",
+    neuro: "Classic loss aversion test (Kahneman & Tversky, 1979)",
+    opts: [
+      { text: "Terribly. I check my phone every hour", bias: "loss" },
+      { text: "Fine — markets go up and down, I'm in it long-term", bias: "balanced" },
+      { text: "I already sold everything before it got worse", bias: "loss" },
+      { text: "Excited — I see it as a buying opportunity", bias: "overconfident" }
+    ]
+  },
+  {
+    text: "You're at a store. How do you pick what to buy?",
+    neuro: "Measures emotional vs. analytical spending triggers",
+    opts: [
+      { text: "I grab what looks good, check the price after", bias: "emotional" },
+      { text: "I compare prices obsessively before deciding", bias: "loss" },
+      { text: "I already researched it at home — I know exactly what I want", bias: "overconfident" },
+      { text: "I usually talk myself out of buying things I don't need", bias: "balanced" }
+    ]
+  },
+  {
+    text: "Your friend says they made 40% returns day trading last month. You...",
+    neuro: "Social proof & overconfidence bias trigger",
+    opts: [
+      { text: "Ask them for their strategy and try it yourself", bias: "overconfident" },
+      { text: "Feel a pang of FOMO but stay your course", bias: "balanced" },
+      { text: "Get anxious that you're missing out and move money around", bias: "emotional" },
+      { text: "Assume they're exaggerating or got lucky", bias: "loss" }
+    ]
+  },
+  {
+    text: "How far ahead do you think about your money?",
+    neuro: "Temporal discounting — how you value future rewards",
+    opts: [
+      { text: "This month, maybe next", bias: "present" },
+      { text: "The next year or two", bias: "balanced" },
+      { text: "I think in decades — I know what compounding does", bias: "overconfident" },
+      { text: "I'm scared to think too far ahead — too many variables", bias: "loss" }
+    ]
+  },
+  {
+    text: "You've been meaning to set up a retirement account for a year. Why haven't you?",
+    neuro: "Hyperbolic discounting & action paralysis",
+    opts: [
+      { text: "I'll do it next month when things calm down", bias: "present" },
+      { text: "I have one — I set it up years ago", bias: "balanced" },
+      { text: "Too overwhelming to figure out which one is best", bias: "loss" },
+      { text: "I'm building my own portfolio instead", bias: "overconfident" }
+    ]
+  },
+  {
+    text: "You feel stressed. What's most tempting?",
+    neuro: "Emotional regulation through financial behavior",
+    opts: [
+      { text: "Online shopping — a little treat helps", bias: "emotional" },
+      { text: "Going for a walk or calling a friend", bias: "balanced" },
+      { text: "Checking my investment portfolio repeatedly", bias: "loss" },
+      { text: "Making a bold financial move I've been considering", bias: "overconfident" }
+    ]
+  },
+  {
+    text: "Which sentence sounds most like you?",
+    neuro: "Self-reported financial identity",
+    opts: [
+      { text: "I know I should save more but today always wins", bias: "present" },
+      { text: "Losing money feels 2x worse than gaining the same amount feels good", bias: "loss" },
+      { text: "I spend when I feel bad — retail therapy is real", bias: "emotional" },
+      { text: "I'm smarter about this than most people I know", bias: "overconfident" }
+    ]
+  }
+];
+
+const PROFILES = {
+  present: {
+    icon: "😴",
+    name: "The Present-Biased Procrastinator",
+    tag: "Hyperbolic Discounting",
+    color: "#f7c06a",
+    bias1: "Hyperbolic discounting",
+    bias2: "Present hedonism",
+    dragDefault: 40
+  },
+  loss: {
+    icon: "😤",
+    name: "The Loss Avoider",
+    tag: "Loss Aversion",
+    color: "#f76a6a",
+    bias1: "Loss aversion",
+    bias2: "Status quo bias",
+    dragDefault: 35
+  },
+  emotional: {
+    icon: "🛍️",
+    name: "The Emotional Spender",
+    tag: "Affective Forecasting Error",
+    color: "#f76aaa",
+    bias1: "Affect heuristic",
+    bias2: "Impulse control deficit",
+    dragDefault: 45
+  },
+  overconfident: {
+    icon: "🚀",
+    name: "The Overconfident Trader",
+    tag: "Dunning-Kruger in Finance",
+    color: "#6af7b8",
+    bias1: "Overconfidence bias",
+    bias2: "Illusion of control",
+    dragDefault: 30
+  },
+  balanced: {
+    icon: "⚖️",
+    name: "The Balanced Thinker",
+    tag: "Cognitive Equilibrium",
+    color: "#7c6af7",
+    bias1: "Mild anchoring",
+    bias2: "Recency bias",
+    dragDefault: 15
+  }
+};
+
+let current = 0;
+let answers = [];
+let chart = null;
+
+function renderQ() {
+  const q = QUESTIONS[current];
+  const pct = ((current + 1) / QUESTIONS.length) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = (current + 1) + ' / ' + QUESTIONS.length;
+  document.getElementById('btn-back').style.display = current === 0 ? 'none' : '';
+  document.getElementById('btn-next').disabled = answers[current] === undefined;
+
+  document.getElementById('q-body').innerHTML = `
+    <div class="q-text">${q.text}</div>
+    <div class="q-neuro">${q.neuro}</div>
+    <div class="options">
+      ${q.opts.map((o, i) => `
+        <button class="opt ${answers[current] === i ? 'selected' : ''}" onclick="selectOpt(${i})">${o.text}</button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll('.opt').forEach((el, idx) => {
+    el.classList.toggle('selected', idx === i);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ() {
+  if (answers[current] === undefined) return;
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQ(); }
+}
+
+function getProfile() {
+  const counts = { present: 0, loss: 0, emotional: 0, overconfident: 0, balanced: 0 };
+  answers.forEach((ans, qi) => {
+    const bias = QUESTIONS[qi].opts[ans].bias;
+    counts[bias]++;
+  });
+  return Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+}
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const profileKey = getProfile();
+  const p = PROFILES[profileKey];
+
+  document.getElementById('res-icon').textContent = p.icon;
+  document.getElementById('res-name').textContent = p.name;
+  document.getElementById('res-tag').textContent = p.tag;
+  document.getElementById('res-tag').style.cssText = `background:${p.color}22; color:${p.color}; border:1px solid ${p.color}44;`;
+  document.getElementById('bias-pill-1').textContent = p.bias1;
+  document.getElementById('bias-pill-2').textContent = p.bias2;
+
+  document.getElementById('sl-drag').value = p.dragDefault;
+
+  initChart();
+  updateChart();
+  fetchRoast(profileKey, p);
+}
+
+async function fetchRoast(profileKey, p) {
+  document.getElementById('roast-title').textContent = 'Your money roast';
+  document.getElementById('roast-text').innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `You are a brutally honest but funny neurofinance expert. The user just took a quiz and got the profile: "${p.name}" — their main biases are ${p.bias1} and ${p.bias2}.
+
+Write a short roast (3-4 sentences) of how this bias is costing them money. Be specific, witty, and use the actual neurofinance term (${p.bias1}) naturally in the text. Then add 2 short bullet points of what one small behavioral change looks like in practice. Keep it punchy and real. No fluff.`;
+
+  try {
+    const res = await fetch('/api/roast', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    document.getElementById('roast-text').textContent = data.text || 'Unable to load roast. Try refreshing!';
+  } catch(e) {
+    document.getElementById('roast-text').textContent = `Classic ${p.bias1} move — even your browser is procrastinating loading this roast. Refresh and face your financial truth.`;
+  }
+}
+
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + Math.round(n/1000) + 'K';
+  return '$' + Math.round(n);
+}
+
+function calcFV(monthly, years, rate) {
+  const r = rate / 100 / 12;
+  const n = years * 12;
+  return monthly * ((Math.pow(1+r, n) - 1) / r) * (1 + r);
+}
+
+function initChart() {
+  const ctx = document.getElementById('myChart').getContext('2d');
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: [], datasets: [
+      {
+        label: 'With bias fixed',
+        data: [],
+        borderColor: '#6af7b8',
+        backgroundColor: 'rgba(106,247,184,0.07)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 2.5,
+        pointRadius: 0
+      },
+      {
+        label: 'With current bias',
+        data: [],
+        borderColor: '#f76a6a',
+        backgroundColor: 'rgba(247,106,106,0.07)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 2.5,
+        pointRadius: 0,
+        borderDash: [6,3]
+      }
+    ]},
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'index' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.dataset.label + ': ' + fmt(ctx.raw)
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8888aa', font: { size: 11 }, maxTicksLimit: 8 },
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          border: { display: false }
+        },
+        y: {
+          ticks: {
+            color: '#8888aa',
+            font: { size: 11 },
+            callback: v => fmt(v)
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          border: { display: false }
+        }
+      }
+    }
+  });
+}
+
+function updateChart() {
+  const save = +document.getElementById('sl-save').value;
+  const years = +document.getElementById('sl-years').value;
+  const rate = +document.getElementById('sl-rate').value;
+  const drag = +document.getElementById('sl-drag').value;
+
+  document.getElementById('lbl-save').textContent = '$' + save;
+  document.getElementById('lbl-years').textContent = years;
+  document.getElementById('lbl-rate').textContent = rate + '%';
+  document.getElementById('lbl-drag').textContent = drag + '%';
+
+  const labels = [];
+  const goodData = [];
+  const badData = [];
+
+  for (let y = 0; y <= years; y++) {
+    labels.push('Year ' + y);
+    goodData.push(Math.round(calcFV(save, y, rate)));
+    const effectiveSave = save * (1 - drag/100);
+    badData.push(Math.round(calcFV(effectiveSave, y, rate)));
+  }
+
+  chart.data.labels = labels;
+  chart.data.datasets[0].data = goodData;
+  chart.data.datasets[1].data = badData;
+  chart.update();
+
+  const good = calcFV(save, years, rate);
+  const bad = calcFV(save * (1 - drag/100), years, rate);
+  document.getElementById('stat-good').textContent = fmt(good);
+  document.getElementById('stat-bad').textContent = fmt(bad);
+}
+
+function restart() {
+  current = 0;
+  answers = [];
+  if (chart) { chart.destroy(); chart = null; }
+  document.getElementById('quiz-section').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+  renderQ();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQ();
+</script>
+</body>
+</html>
